@@ -4,7 +4,7 @@
 // node scripts/simulate_memo_frequency.js 1000000 20261024
 // Uniform LEGAL cubie states (matching permutation parity, zero net
 // edge flip/corner twist), not biased random face-turn scrambles.
-// Edge buffer DF Speffz U; corner buffer ULB Speffz A.
+// Edge buffer DF Speffz U; corner buffer UFR Speffz C.
 // Alphabetical cycle breaks, including flipped/twisted non-buffer pieces.
 // Each event's memo is paired separately, dropping an unpaired last letter.
 const ABC="ABCDEFGHIJKLMNOPQRSTUVWX",FACES="ULFRBD";
@@ -30,7 +30,7 @@ function makePieces(facelets){
    if(seen.has(k))throw Error("Duplicate Speffz sticker");seen.add(k);pieceOf[k]=p;
  }
  if(seen.size!==24)throw Error("Bad Speffz map");
- return {n,pieces,pieceOf,buffer:letter(n===2?"D2":"U1",n)};
+ return {n,pieces,pieceOf,buffer:letter(n===2?"D2":"U9",n)};
 }
 const edges=makePieces(EDGE),corners=makePieces(CORNER);
 function rng(seed){
@@ -124,7 +124,7 @@ function simulate(samples=1000000,seed=20261024){
  }
  if(parityErrors||edgeTotal!==ec.reduce((a,b)=>a+b,0)||cornerTotal!==cc.reduce((a,b)=>a+b,0))throw Error("Invalid simulation counts");
  const edgeCounts=Array.from(ec),cornerCounts=Array.from(cc);
- return {samples,seed,method:"uniform-legal-cube-states",buffers:{edges:"DF (Speffz U)",corners:"ULB (Speffz A)"},
+ return {samples,seed,method:"uniform-legal-cube-states",buffers:{edges:"DF (Speffz U)",corners:"UFR (Speffz C)"},
    memo:"Speffz A-X, alphabetical cycle breaks, separately paired edge/corner memos",
    edgeTotal,cornerTotal,edgeOdd,cornerOdd,edgeLetters,cornerLetters,parityErrors,
    edgeCounts,cornerCounts,edgeSeenHex:seenHex(edgeCounts),cornerSeenHex:seenHex(cornerCounts),perEventLimit:576};
@@ -136,7 +136,7 @@ function sampleSequence(event,length,eligible=null,random=Math.random){
  for(let attempt=0;attempt<attempts;attempt++){
    const {ep,cp,eo,co}=randomState(random);
    const state=type===edges?placePieces(type,ep,eo):placePieces(type,cp,co);
-   // In-place flips and twists are memoed separately in M2/OP practice.
+   // In-place flips and twists are memoed separately in M2/UFR practice.
    const memo=trace(type,state,false);
    if(memo.length<length*2)continue;
    const pairs=[];
